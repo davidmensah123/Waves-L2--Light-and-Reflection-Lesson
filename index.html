@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Light and Reflection - Interactive Lesson</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap');
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #fffbeb;
+            color: #451a03;
+            /* Base font size set to 14pt */
+            font-size: 14pt;
+            line-height: 1.6;
+        }
+
+        .card {
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid #fef3c7;
+        }
+
+        .btn-action {
+            background-color: #d97706;
+            color: white;
+            padding: 0.6rem 1.4rem;
+            border-radius: 9999px;
+            font-weight: 700;
+            transition: all 0.2s;
+            cursor: pointer;
+            text-align: center;
+            border: none;
+            font-size: 11pt;
+        }
+
+        .btn-action:hover {
+            background-color: #b45309;
+            transform: translateY(-2px);
+        }
+
+        .marker {
+            display: inline-block;
+            margin-left: 10px;
+            font-weight: bold;
+            font-size: 1.4rem;
+        }
+        .tick { color: #10b981; }
+        .cross { color: #ef4444; }
+
+        .input-text {
+            border-bottom: 2px solid #fcd34d;
+            background: transparent;
+            outline: none;
+            width: 100%;
+            font-weight: 600;
+            color: #b45309;
+            padding: 4px 5px;
+            font-size: 12pt;
+        }
+
+        .feedback-note {
+            display: none;
+            font-size: 11pt;
+            margin-top: 10px;
+            padding: 12px;
+            border-radius: 8px;
+            background: #fffbeb;
+            border-left: 4px solid #d97706;
+        }
+
+        .drop-zone {
+            min-height: 60px;
+            border: 2px dashed #fcd34d;
+            border-radius: 1rem;
+            padding: 0.6rem;
+            background: #fffdf5;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            justify-content: center;
+        }
+
+        .drag-item {
+            background: white;
+            border: 1px solid #d97706;
+            padding: 0.4rem 0.8rem;
+            border-radius: 0.75rem;
+            cursor: grab;
+            font-size: 11pt;
+            font-weight: 600;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            color: black;
+        }
+
+        h1 { font-size: 3.5rem !important; }
+        h2 { font-size: 1.8rem !important; color: #78350f; }
+        h4 { font-size: 1.2rem !important; font-weight: 700; }
+
+        .ray-line { stroke: #fbbf24; stroke-width: 3; stroke-linecap: round; }
+        .normal-line { stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 5,5; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <!-- Global SVG Definitions for Ray Arrows -->
+    <svg width="0" height="0" style="position: absolute;">
+        <defs>
+            <marker id="ray-arrow" markerWidth="5" markerHeight="5" refX="5" refY="2.5" orient="auto" markerUnits="strokeWidth">
+                <path d="M0,0 L0,5 L5,2.5 z" fill="#fbbf24" />
+            </marker>
+        </defs>
+    </svg>
+
+    <div class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <header class="text-center mb-10">
+            <h1 class="font-extrabold text-amber-900 mb-2 tracking-tighter uppercase">Light and Reflection</h1>
+            <div class="flex flex-wrap justify-center gap-4 text-sm font-bold uppercase tracking-widest text-amber-600">
+                <span>Specular</span> • <span>Law of Reflection</span> • <span>Luminous</span> • <span>Virtual Image</span>
+            </div>
+        </header>
+
+        <!-- Section 1: How we see things -->
+        <section class="card border-l-8 border-amber-500">
+            <h2 class="font-bold mb-4 underline decoration-amber-100 underline-offset-8">1. How do we see?</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                <div class="space-y-4">
+                    <p>We see objects because light travels from a source, hits an object, and is then reflected into our eyes. Light travels in <b>straight lines</b> at 300,000,000 m/s.</p>
+                    
+                    <div class="bg-amber-50 p-6 rounded-2xl border border-amber-100">
+                        <h4 class="text-amber-900 uppercase text-xs mb-4">Keyword Task</h4>
+                        <p class="text-sm leading-relaxed">
+                            A <input type="text" id="k1" class="input-text !w-24 text-center" placeholder="..."> of light, for example a bulb, 
+                            <input type="text" id="k2" class="input-text !w-24 text-center" placeholder="..."> light. The light is 
+                            <input type="text" id="k3" class="input-text !w-24 text-center" placeholder="..."> into the eye, or 
+                            <input type="text" id="k4" class="input-text !w-24 text-center" placeholder="..."> from an object into the eye.
+                        </p>
+                        <div class="mt-4 flex gap-2 justify-center opacity-60 text-[10px]">
+                            <span class="bg-amber-200 px-2 py-1 rounded">Source</span>
+                            <span class="bg-amber-200 px-2 py-1 rounded">Emits</span>
+                            <span class="bg-amber-200 px-2 py-1 rounded">Absorbed</span>
+                            <span class="bg-amber-200 px-2 py-1 rounded">Reflected</span>
+                        </div>
+                        <button onclick="checkKeywords()" class="btn-action w-full mt-4">Check Keywords</button>
+                        <div id="keyword-fb" class="text-center font-bold text-xs h-4 mt-2"></div>
+                    </div>
+                </div>
+                <div class="flex flex-col items-center bg-slate-900 rounded-3xl p-8 shadow-inner overflow-hidden">
+                    <svg viewBox="0 0 200 150" class="w-full">
+                        <!-- Eye -->
+                        <circle cx="160" cy="75" r="15" fill="white" />
+                        <circle cx="165" cy="75" r="6" fill="#1e293b" />
+                        <!-- Bulb (Source) -->
+                        <circle cx="30" cy="30" r="10" fill="#fbbf24" filter="blur(2px)" />
+                        
+                        <!-- Ray 1: Direct path -->
+                        <line x1="45" y1="35" x2="135" y2="65" class="ray-line" marker-end="url(#ray-arrow)" />
+                        
+                        <!-- Ray 2: To Object -->
+                        <line x1="30" y1="45" x2="70" y2="90" class="ray-line" marker-end="url(#ray-arrow)" />
+                        <!-- Book (Object) -->
+                        <rect x="70" y="100" width="30" height="10" fill="#94a3b8" rx="2" />
+                        <!-- Ray 3: Reflected to Eye -->
+                        <line x1="90" y1="100" x2="140" y2="80" class="ray-line" marker-end="url(#ray-arrow)" />
+                        
+                        <text x="15" y="15" fill="white" font-size="7" font-weight="bold">SOURCE</text>
+                        <text x="70" y="125" fill="white" font-size="7" font-weight="bold">OBJECT</text>
+                        <text x="160" y="105" fill="white" font-size="7" font-weight="bold">EYE</text>
+                    </svg>
+                    <p class="text-[10pt] text-slate-400 text-center mt-4 italic">Light must enter the eye to be processed as an image.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Material Properties -->
+        <section class="card border-t-8 border-amber-400">
+            <h2 class="font-bold mb-4 underline decoration-amber-100 underline-offset-8">2. Material Properties</h2>
+            <div class="space-y-4 mb-8">
+                <p class="text-sm">Categorise materials by how much light they transmit. Drag them into the correct box below:</p>
+                <div id="source-materials" class="drop-zone border-slate-300 py-4 bg-amber-50/30">
+                    <div class="drag-item" draggable="true" id="mat-glass">Glass</div>
+                    <div class="drag-item" draggable="true" id="mat-wood">Wood</div>
+                    <div class="drag-item" draggable="true" id="mat-paper">Tracing paper</div>
+                    <div class="drag-item" draggable="true" id="mat-water">Water</div>
+                    <div class="drag-item" draggable="true" id="mat-air">Air</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="p-4 bg-green-50 rounded-xl border border-green-200">
+                    <p class="text-center font-bold text-xs uppercase mb-2">Transparent</p>
+                    <div id="target-transp" class="drop-zone min-h-[100px]"></div>
+                    <p class="text-[8pt] mt-2 italic text-green-700 text-center">Allows all light to pass.</p>
+                </div>
+                <div class="p-4 bg-orange-50 rounded-xl border border-orange-200">
+                    <p class="text-center font-bold text-xs uppercase mb-2">Opaque</p>
+                    <div id="target-opaque" class="drop-zone min-h-[100px]"></div>
+                    <p class="text-[8pt] mt-2 italic text-orange-700 text-center">Allows no light to pass.</p>
+                </div>
+                <div class="p-4 bg-blue-50 rounded-xl border border-blue-200 flex flex-col">
+                    <p class="text-center font-bold text-xs uppercase mb-2">Translucent</p>
+                    <div id="target-transl" class="drop-zone flex-1 min-h-[100px]"></div>
+                    <p class="text-[8pt] mt-2 italic text-blue-700 text-center">Allows some light to pass.</p>
+                </div>
+            </div>
+            <div class="mt-6 text-center">
+                <button onclick="checkMaterials()" class="btn-action w-full md:w-64">Verify Sorting</button>
+                <div id="material-fb" class="font-bold text-xs h-4 mt-2"></div>
+            </div>
+        </section>
+
+        <!-- Section 3: The Law of Reflection (Simulation) -->
+        <section class="card border-t-8 border-amber-600 bg-amber-50/20">
+            <h2 class="font-bold mb-4 underline decoration-amber-200 underline-offset-8">3. The Law of Reflection</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
+                <div class="space-y-4">
+                    <p>The law states that the <b>angle of incidence</b> is always equal to the <b>angle of reflection</b> (i = r). Angles are measured from the <b>Normal</b> line.</p>
+                    <div class="bg-white p-6 rounded-3xl border border-amber-200 shadow-sm">
+                        <h4 class="text-amber-900 text-xs mb-4 uppercase">Reflection Simulator</h4>
+                        <label class="block text-xs font-bold uppercase mb-2">Angle of Incidence (i): <span id="angle-val">45</span>°</label>
+                        <input type="range" id="angle-slider" min="5" max="85" value="45" class="w-full accent-amber-600 mb-6" oninput="updateReflection()">
+                        <div class="p-4 bg-amber-950 text-amber-200 rounded-xl text-sm italic text-center">
+                            Currently: Angle i = <span id="val-i">45</span>° | Angle r = <span id="val-r">45</span>°
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 p-8 rounded-3xl flex flex-col items-center">
+                    <svg viewBox="0 0 300 200" class="w-full h-auto">
+                        <!-- Mirror -->
+                        <rect x="50" y="180" width="200" height="8" fill="#94a3b8" />
+                        <rect x="50" y="178" width="200" height="2" fill="white" />
+                        <!-- Normal -->
+                        <line x1="150" y1="50" x2="150" y2="180" class="normal-line" />
+                        <text x="142" y="40" fill="#94a3b8" font-size="10" font-weight="bold">NORMAL</text>
+
+                        <!-- Incident Ray -->
+                        <line id="incident-ray" x1="50" y1="80" x2="140" y2="170" class="ray-line" marker-end="url(#ray-arrow)" />
+                        <text x="30" y="60" fill="#fbbf24" font-size="9" font-weight="bold">INCIDENT RAY</text>
+
+                        <!-- Reflected Ray -->
+                        <line id="reflected-ray" x1="150" y1="180" x2="240" y2="90" class="ray-line" marker-end="url(#ray-arrow)" />
+                        <text x="190" y="60" fill="#fbbf24" font-size="9" font-weight="bold">REFLECTED RAY</text>
+
+                        <text id="label-i" x="120" y="150" fill="white" font-size="12" font-weight="bold">i</text>
+                        <text id="label-r" x="170" y="150" fill="white" font-size="12" font-weight="bold">r</text>
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Specular vs Diffuse -->
+        <section class="card border-t-8 border-amber-700">
+            <h2 class="font-bold mb-6 underline decoration-amber-100 underline-offset-8">4. Mirrors & Surface Types</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="space-y-6">
+                    <div class="p-5 bg-white border-2 border-amber-100 rounded-2xl">
+                        <h4 class="text-amber-900 text-xs mb-3">Reflection Comparison</h4>
+                        <div class="grid grid-cols-2 gap-4 text-center">
+                            <div>
+                                <svg viewBox="0 0 100 60" class="w-full bg-slate-50 rounded-lg mb-2">
+                                    <line x1="0" y1="50" x2="100" y2="50" stroke="#451a03" />
+                                    <line x1="10" y1="10" x2="35" y2="45" stroke="#fbbf24" stroke-width="2" marker-end="url(#ray-arrow)" />
+                                    <line x1="40" y1="50" x2="65" y2="10" stroke="#fbbf24" stroke-width="2" marker-end="url(#ray-arrow)" />
+                                </svg>
+                                <p class="text-[10pt] font-bold">Specular</p>
+                                <p class="text-[8pt] italic">Smooth surfaces.</p>
+                            </div>
+                            <div>
+                                <svg viewBox="0 0 100 60" class="w-full bg-slate-50 rounded-lg mb-2">
+                                    <path d="M0 50 Q20 40 40 55 T80 45 100 52" stroke="#451a03" fill="none" />
+                                    <line x1="10" y1="10" x2="35" y2="45" stroke="#fbbf24" stroke-width="1.5" marker-end="url(#ray-arrow)" />
+                                    <line x1="40" y1="48" x2="10" y2="30" stroke="#fbbf24" stroke-width="1" marker-end="url(#ray-arrow)" />
+                                    <line x1="40" y1="48" x2="85" y2="15" stroke="#fbbf24" stroke-width="1" marker-end="url(#ray-arrow)" />
+                                </svg>
+                                <p class="text-[10pt] font-bold">Diffuse</p>
+                                <p class="text-[8pt] italic">Rough surfaces (Scattering).</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-amber-900 p-8 rounded-3xl text-amber-50">
+                    <h4 class="text-amber-400 uppercase text-xs mb-4">Virtual Mirror Images</h4>
+                    <ul class="text-sm list-disc list-inside space-y-2">
+                        <li><b>Upright:</b> The right way up.</li>
+                        <li><b>Virtual:</b> Cannot be caught on a screen.</li>
+                        <li><b>Same Size:</b> No change in size.</li>
+                        <li><b>Laterally Inverted:</b> Left and right are swapped.</li>
+                    </ul>
+                    <div class="mt-4 p-3 bg-white/10 rounded-xl border border-white/20 text-xs">
+                        <b>Task:</b> Why is "AMBULANCE" written backwards? 
+                        <input type="text" id="q-amb" class="input-text !text-white !text-xs mt-2" placeholder="Think mirror swap...">
+                        <button onclick="checkAnswer('q-amb', ['invert', 'mirror', 'swap', 'driver'])" class="btn-action mt-2 !py-0.5 !px-3 text-[10px]">Check</button>
+                        <span id="mark-q-amb" class="marker"></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: Applications -->
+        <section class="card border-t-8 border-indigo-500">
+            <h2 class="font-bold mb-4 underline decoration-indigo-100 underline-offset-8">5. Applications</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-indigo-50 p-6 rounded-2xl border border-indigo-100">
+                    <h4 class="text-indigo-900 mb-2 uppercase text-xs tracking-widest">The Periscope</h4>
+                    <p class="text-[10pt] mb-4">Light reflects off two mirrors at 45° to see above obstacles.</p>
+                    <svg viewBox="0 0 200 130" class="w-full h-auto">
+                        <path d="M40 10 H90 V120 H40" fill="none" stroke="#1e293b" stroke-width="5" />
+                        <line x1="40" y1="10" x2="90" y2="45" stroke="#94a3b8" stroke-width="4" />
+                        <line x1="40" y1="85" x2="90" y2="120" stroke="#94a3b8" stroke-width="4" />
+                        <line x1="10" y1="28" x2="50" y2="28" stroke="#fbbf24" stroke-width="2" marker-end="url(#ray-arrow)" />
+                        <line x1="65" y1="35" x2="65" y2="90" stroke="#fbbf24" stroke-width="2" marker-end="url(#ray-arrow)" />
+                        <line x1="75" y1="102" x2="105" y2="102" stroke="#fbbf24" stroke-width="2" marker-end="url(#ray-arrow)" />
+                    </svg>
+                </div>
+                <div class="space-y-4">
+                    <div class="p-6 bg-slate-900 text-white rounded-2xl shadow-xl">
+                        <h4 class="text-indigo-400 mb-2 uppercase text-xs">Total Internal Reflection</h4>
+                        <p class="text-xs">Fibre optics send data quicker and with less noise than copper. Endoscopes use this to look inside the body.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Final Plenary Assessment -->
+        <section class="card bg-slate-950 text-white">
+            <h2 class="text-amber-400 font-extrabold mb-8 text-center uppercase tracking-tighter">Summary Plenary</h2>
+            <div class="max-w-4xl mx-auto space-y-2 text-xs">
+                <div class="flex items-center justify-between p-2 bg-white/5 rounded border border-white/10">
+                    <span>1. We see objects because light travels from our eyes to them.</span>
+                    <select id="p1" class="bg-slate-800 text-white rounded p-1 border-slate-700"><option value="">?</option><option value="f">False</option><option value="t">True</option></select>
+                </div>
+                <div class="flex items-center justify-between p-2 bg-white/5 rounded border border-white/10">
+                    <span>2. Reflection takes place when light is transmitted through an object.</span>
+                    <select id="p2" class="bg-slate-800 text-white rounded p-1 border-slate-700"><option value="">?</option><option value="f">False</option><option value="t">True</option></select>
+                </div>
+                <div class="flex items-center justify-between p-2 bg-white/5 rounded border border-white/10">
+                    <span>3. Diffuse reflection results in scattering.</span>
+                    <select id="p3" class="bg-slate-800 text-white rounded p-1 border-slate-700"><option value="">?</option><option value="t">True</option><option value="f">False</option></select>
+                </div>
+                <div class="flex items-center justify-between p-2 bg-white/5 rounded border border-white/10">
+                    <span>4. Only specular reflection obeys the law of reflection.</span>
+                    <select id="p4" class="bg-slate-800 text-white rounded p-1 border-slate-700"><option value="">?</option><option value="f">False</option><option value="t">True</option></select>
+                </div>
+                <div class="flex items-center justify-between p-2 bg-white/5 rounded border border-white/10">
+                    <span>5. A plane mirror is an opaque object.</span>
+                    <select id="p5" class="bg-slate-800 text-white rounded p-1 border-slate-700"><option value="">?</option><option value="t">True</option><option value="f">False</option></select>
+                </div>
+                <div class="flex items-center justify-between p-2 bg-white/5 rounded border border-white/10">
+                    <span>6. The moon is a luminous object.</span>
+                    <select id="p6" class="bg-slate-800 text-white rounded p-1 border-slate-700"><option value="">?</option><option value="f">False</option><option value="t">True</option></select>
+                </div>
+                <div class="flex items-center justify-between p-2 bg-white/5 rounded border border-white/10">
+                    <span>7. The speed of light is 300,000,000 m/s.</span>
+                    <select id="p7" class="bg-slate-800 text-white rounded p-1 border-slate-700"><option value="">?</option><option value="t">True</option><option value="f">False</option></select>
+                </div>
+                <div class="flex items-center justify-between p-2 bg-white/5 rounded border border-white/10">
+                    <span>8. Angle of incidence = Angle of reflection.</span>
+                    <select id="p8" class="bg-slate-800 text-white rounded p-1 border-slate-700"><option value="">?</option><option value="t">True</option><option value="f">False</option></select>
+                </div>
+                <div class="flex items-center justify-between p-2 bg-white/5 rounded border border-white/10">
+                    <span>9. The image formed in a mirror is virtual.</span>
+                    <select id="p9" class="bg-slate-800 text-white rounded p-1 border-slate-700"><option value="">?</option><option value="t">True</option><option value="f">False</option></select>
+                </div>
+                <div class="flex items-center justify-between p-2 bg-white/5 rounded border border-white/10">
+                    <span>10. Reflection is applied in periscopes.</span>
+                    <select id="p10" class="bg-slate-800 text-white rounded p-1 border-slate-700"><option value="">?</option><option value="t">True</option><option value="f">False</option></select>
+                </div>
+
+                <div class="text-center">
+                    <button onclick="checkPlenary()" class="btn-action bg-white !text-slate-950 mt-10 px-16 py-4 text-xl font-extrabold uppercase tracking-widest hover:bg-amber-50">Submit Assessment</button>
+                    <div id="plenary-result" class="mt-6 text-2xl font-bold text-amber-400 h-10"></div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer class="py-12 text-center text-amber-900 text-xs uppercase tracking-widest border-t border-amber-200 mt-10">
+        <p>© 2026 Science Mastery Series • Wave Module 2</p>
+    </footer>
+
+    <script>
+        function checkAnswer(id, keywords) {
+            const val = document.getElementById(id).value.toLowerCase();
+            const markId = "mark-" + id;
+            const isCorrect = keywords.some(kw => val.includes(kw));
+            document.getElementById(markId).innerHTML = isCorrect ? '<span class="tick">✓</span>' : '<span class="cross">✗</span>';
+        }
+
+        function checkKeywords() {
+            const k1 = document.getElementById('k1').value.toLowerCase();
+            const k2 = document.getElementById('k2').value.toLowerCase();
+            const k3 = document.getElementById('k3').value.toLowerCase();
+            const k4 = document.getElementById('k4').value.toLowerCase();
+            const isCorrect = k1.includes('source') && k2.includes('emits') && k3.includes('absorbed') && k4.includes('reflected');
+            const fb = document.getElementById('keyword-fb');
+            if(isCorrect) { fb.innerText = "✓ Correct paragraph!"; fb.style.color = "#10b981"; }
+            else { fb.innerText = "✗ Not quite. Source, Emits, Absorbed, Reflected."; fb.style.color = "#ef4444"; }
+        }
+
+        let draggedItem = null;
+        document.querySelectorAll('.drag-item').forEach(item => {
+            item.addEventListener('dragstart', () => { draggedItem = item; item.style.opacity = '0.5'; });
+            item.addEventListener('dragend', () => { draggedItem = null; item.style.opacity = '1'; });
+        });
+        document.querySelectorAll('.drop-zone').forEach(zone => {
+            zone.addEventListener('dragover', e => e.preventDefault());
+            zone.addEventListener('drop', () => { if (draggedItem) zone.appendChild(draggedItem); });
+        });
+
+        function checkMaterials() {
+            const transp = Array.from(document.getElementById('target-transp').children).map(c => c.id);
+            const opaque = Array.from(document.getElementById('target-opaque').children).map(c => c.id);
+            const transl = Array.from(document.getElementById('target-transl').children).map(c => c.id);
+            const isT = transp.includes('mat-glass') && transp.includes('mat-water') && transp.includes('mat-air') && transp.length === 3;
+            const isO = opaque.includes('mat-wood') && opaque.length === 1;
+            const isL = transl.includes('mat-paper') && transl.length === 1;
+            const fb = document.getElementById('material-fb');
+            if(isT && isO && isL) { fb.innerText = "✓ Perfectly classified!"; fb.style.color = "#10b981"; }
+            else { fb.innerText = "✗ Review glass, wood and tracing paper."; fb.style.color = "#ef4444"; }
+        }
+
+        function updateReflection() {
+            const angle = parseInt(document.getElementById('angle-slider').value);
+            document.getElementById('angle-val').innerText = angle;
+            document.getElementById('val-i').innerText = angle;
+            document.getElementById('val-r').innerText = angle;
+            const rad = (90 - angle) * (Math.PI / 180);
+            const xOffset = 100 * Math.cos(rad);
+            const yOffset = 100 * Math.sin(rad);
+            document.getElementById('incident-ray').setAttribute('x1', 150 - xOffset);
+            document.getElementById('incident-ray').setAttribute('y1', 180 - yOffset);
+            document.getElementById('reflected-ray').setAttribute('x2', 150 + xOffset);
+            document.getElementById('reflected-ray').setAttribute('y2', 180 - yOffset);
+            document.getElementById('label-i').setAttribute('x', 150 - (xOffset/2) - 5);
+            document.getElementById('label-r').setAttribute('x', 150 + (xOffset/2) - 5);
+        }
+
+        function checkPlenary() {
+            const ans = { p1: 'f', p2: 'f', p3: 't', p4: 'f', p5: 't', p6: 'f', p7: 't', p8: 't', p9: 't', p10: 't' };
+            let score = 0;
+            for(let i=1; i<=10; i++) {
+                if(document.getElementById('p'+i).value === ans['p'+i]) score++;
+            }
+            document.getElementById('plenary-result').innerText = `Your Score: ${score}/10`;
+        }
+
+        window.onload = () => {
+            updateReflection();
+        };
+    </script>
+</body>
+</html>
